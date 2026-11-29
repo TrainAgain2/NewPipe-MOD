@@ -6,7 +6,7 @@
 
 NewPipe MOD lets Kodi browse and play publicly available YouTube content without an API key or a mandatory account. Search history, watch history, bookmarks and locally stored subscriptions stay on the device.
 
-## My YouTube — YouTube TV style screen (new in 1.4.61 – 1.4.87)
+## My YouTube — YouTube TV style screen (new in 1.4.87)
 
 ![My YouTube screen](docs/images/my-youtube-live-chat.jpg)
 
