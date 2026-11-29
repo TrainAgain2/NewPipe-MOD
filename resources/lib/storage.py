@@ -206,6 +206,45 @@ def set_youtube_library(name, entries):
     _save_object(_YOUTUBE_LIBRARY, library)
 
 
+def set_youtube_library_locale(locale):
+    library = _load_object(_YOUTUBE_LIBRARY)
+    library['locale'] = str(locale or '')
+    _save_object(_YOUTUBE_LIBRARY, library)
+
+
+def youtube_library_locale():
+    """Language:country the account snapshot was fetched in ('' when unknown)."""
+    return str(_load_object(_YOUTUBE_LIBRARY).get('locale') or '')
+
+
+def youtube_library_updated_at():
+    """Unix time of the last successful account snapshot (0 when none)."""
+    try:
+        return int(_load_object(_YOUTUBE_LIBRARY).get('updated_at', 0) or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+_YOUTUBE_SYNC_REQUEST = 'youtube_sync_request.json'
+
+
+def request_youtube_sync():
+    """Ask the background service for a silent account refresh."""
+    _save_object(_YOUTUBE_SYNC_REQUEST, {'requested_at': int(time.time())})
+
+
+def take_youtube_sync_request():
+    """Return True once per pending refresh request and clear it."""
+    path = _path(_YOUTUBE_SYNC_REQUEST)
+    if not os.path.exists(path):
+        return False
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+    return True
+
+
 def clear_youtube_library():
     try:
         os.remove(_path(_YOUTUBE_LIBRARY))

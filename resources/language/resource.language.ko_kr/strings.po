@@ -731,3 +731,63 @@ msgstr "Trace TV"
 msgctxt "#30212"
 msgid "Live music channel"
 msgstr "라이브 음악 채널"
+
+msgctxt "#30213"
+msgid "Live country"
+msgstr "라이브 국가"
+
+msgctxt "#30214"
+msgid "Country of the broadcasts shown in Live. The search uses that country's language and name."
+msgstr "라이브에 표시되는 방송의 국가. 검색은 그 국가의 언어와 이름을 사용합니다."
+
+msgctxt "#30215"
+msgid "Same as content country"
+msgstr "콘텐츠 국가와 동일"
+
+msgctxt "#30216"
+msgid "Home"
+msgstr "홈"
+
+msgctxt "#30217"
+msgid "Subscriptions"
+msgstr "구독"
+
+msgctxt "#30218"
+msgid "Channels"
+msgstr "채널"
+
+msgctxt "#30219"
+msgid "Playlists"
+msgstr "재생목록"
+
+msgctxt "#30220"
+msgid "History"
+msgstr "기록"
+
+msgctxt "#30221"
+msgid "Account"
+msgstr "계정"
+
+msgctxt "#30222"
+msgid "Loading…"
+msgstr "불러오는 중…"
+
+msgctxt "#30223"
+msgid "Nothing here yet"
+msgstr "아직 아무것도 없습니다"
+
+msgctxt "#30224"
+msgid "Watch later"
+msgstr "나중에 볼 동영상"
+
+msgctxt "#30225"
+msgid "LIVE"
+msgstr "실시간"
+
+msgctxt "#30226"
+msgid "Connect your YouTube account in Account"
+msgstr "계정에서 YouTube 계정을 연결하세요"
+
+msgctxt "#30227"
+msgid "Live chat"
+msgstr "실시간 채팅"

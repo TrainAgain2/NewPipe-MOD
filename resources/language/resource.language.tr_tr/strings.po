@@ -731,3 +731,63 @@ msgstr "Trace TV"
 msgctxt "#30212"
 msgid "Live music channel"
 msgstr "Canlı müzik kanalı"
+
+msgctxt "#30213"
+msgid "Live country"
+msgstr "Canlı yayın ülkesi"
+
+msgctxt "#30214"
+msgid "Country of the broadcasts shown in Live. The search uses that country's language and name."
+msgstr "Canlı bölümünde gösterilen yayınların ülkesi. Arama o ülkenin dilini ve adını kullanır."
+
+msgctxt "#30215"
+msgid "Same as content country"
+msgstr "İçerik ülkesiyle aynı"
+
+msgctxt "#30216"
+msgid "Home"
+msgstr "Ana sayfa"
+
+msgctxt "#30217"
+msgid "Subscriptions"
+msgstr "Abonelikler"
+
+msgctxt "#30218"
+msgid "Channels"
+msgstr "Kanallar"
+
+msgctxt "#30219"
+msgid "Playlists"
+msgstr "Oynatma listeleri"
+
+msgctxt "#30220"
+msgid "History"
+msgstr "Geçmiş"
+
+msgctxt "#30221"
+msgid "Account"
+msgstr "Hesap"
+
+msgctxt "#30222"
+msgid "Loading…"
+msgstr "Yükleniyor…"
+
+msgctxt "#30223"
+msgid "Nothing here yet"
+msgstr "Henüz bir şey yok"
+
+msgctxt "#30224"
+msgid "Watch later"
+msgstr "Daha sonra izle"
+
+msgctxt "#30225"
+msgid "LIVE"
+msgstr "CANLI"
+
+msgctxt "#30226"
+msgid "Connect your YouTube account in Account"
+msgstr "YouTube hesabını Hesap bölümünden bağla"
+
+msgctxt "#30227"
+msgid "Live chat"
+msgstr "Canlı sohbet"

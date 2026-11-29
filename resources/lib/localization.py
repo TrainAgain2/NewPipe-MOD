@@ -91,6 +91,124 @@ _LIVE_SUFFIX = {
 }
 
 
+# --- Live country ---------------------------------------------------------
+# YouTube's "Live" search filter is global: ``gl`` alone barely changes it, so
+# a Portuguese/Brazilian user got mostly South-Asian/Arabic broadcasts. The
+# Live folder therefore uses its own country: the query is written in that
+# country's language, qualified with the country name, and sent with the
+# matching ``hl``/``gl``.
+_LIVE_EXTRA_TERMS = {
+    'sv': {'music': 'Musik', 'gaming': 'Spel', 'news': 'Nyheter',
+           'sports': 'Sport', 'podcasts': 'Poddar'},
+    'no': {'music': 'Musikk', 'gaming': 'Spill', 'news': 'Nyheter',
+           'sports': 'Sport', 'podcasts': 'Podkaster'},
+    'da': {'music': 'Musik', 'gaming': 'Spil', 'news': 'Nyheder',
+           'sports': 'Sport', 'podcasts': 'Podcasts'},
+    'fi': {'music': 'Musiikki', 'gaming': 'Pelit', 'news': 'Uutiset',
+           'sports': 'Urheilu', 'podcasts': 'Podcastit'},
+    'pl': {'music': 'Muzyka', 'gaming': 'Gry', 'news': 'Wiadomości',
+           'sports': 'Sport', 'podcasts': 'Podcasty'},
+    'el': {'music': 'Μουσική', 'gaming': 'Παιχνίδια', 'news': 'Ειδήσεις',
+           'sports': 'Αθλητικά', 'podcasts': 'Podcasts'},
+    'id': {'music': 'Musik', 'gaming': 'Game', 'news': 'Berita',
+           'sports': 'Olahraga', 'podcasts': 'Podcast'},
+}
+_LIVE_EXTRA_SUFFIX = {
+    'sv': 'live', 'no': 'direkte', 'da': 'live', 'fi': 'suora',
+    'pl': 'na żywo', 'el': 'live', 'id': 'live',
+}
+# country -> (YouTube hl, term language, country qualifier or '')
+_LIVE_COUNTRIES = {
+    'BR': ('pt-BR', 'pt', 'Brasil'), 'PT': ('pt-PT', 'pt', 'Portugal'),
+    'AO': ('pt-PT', 'pt', 'Angola'), 'MZ': ('pt-PT', 'pt', 'Moçambique'),
+    'CV': ('pt-PT', 'pt', 'Cabo Verde'),
+    'US': ('en-US', 'en', 'USA'), 'CA': ('en-CA', 'en', 'Canada'),
+    'GB': ('en-GB', 'en', 'UK'), 'IE': ('en-IE', 'en', 'Ireland'),
+    'IN': ('en-IN', 'en', 'India'), 'PH': ('en-PH', 'en', 'Philippines'),
+    'AU': ('en-AU', 'en', 'Australia'), 'NZ': ('en-NZ', 'en', 'New Zealand'),
+    'ZA': ('en-ZA', 'en', 'South Africa'),
+    'ES': ('es-ES', 'es', 'España'), 'MX': ('es-MX', 'es', 'México'),
+    'AR': ('es-AR', 'es', 'Argentina'), 'CL': ('es-CL', 'es', 'Chile'),
+    'CO': ('es-CO', 'es', 'Colombia'), 'PE': ('es-PE', 'es', 'Perú'),
+    'FR': ('fr-FR', 'fr', 'France'), 'BE': ('fr-BE', 'fr', 'Belgique'),
+    'DE': ('de-DE', 'de', 'Deutschland'), 'AT': ('de-AT', 'de', 'Österreich'),
+    'CH': ('de-CH', 'de', 'Schweiz'),
+    'IT': ('it-IT', 'it', 'Italia'), 'NL': ('nl-NL', 'nl', 'Nederland'),
+    'SE': ('sv-SE', 'sv', 'Sverige'), 'NO': ('no-NO', 'no', 'Norge'),
+    'DK': ('da-DK', 'da', 'Danmark'), 'FI': ('fi-FI', 'fi', 'Suomi'),
+    'PL': ('pl-PL', 'pl', 'Polska'), 'RO': ('ro-RO', 'ro', 'România'),
+    'TR': ('tr-TR', 'tr', 'Türkiye'), 'GR': ('el-GR', 'el', 'Ελλάδα'),
+    'JP': ('ja-JP', 'ja', ''), 'KR': ('ko-KR', 'ko', ''),
+    'ID': ('id-ID', 'id', 'Indonesia'),
+}
+# Term languages written in Latin script: titles that are mostly in another
+# script (Bengali, Arabic, Devanagari...) are not from the chosen country.
+_LATIN_LIVE_LANGUAGES = frozenset((
+    'pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'sv', 'no', 'da', 'fi', 'pl',
+    'ro', 'tr', 'id'))
+
+
+def live_country():
+    """Country for the Live folder ('auto' follows the content country)."""
+    value = str(_setting('live_country', 'auto')).strip().upper()
+    if value in _LIVE_COUNTRIES:
+        return value
+    country = content_country()
+    return country if country in _LIVE_COUNTRIES else _DEFAULT_COUNTRY
+
+
+def live_locale():
+    """Return ``(hl, gl, term_language)`` used by the Live folder."""
+    country = live_country()
+    hl, term_language, _qualifier = _LIVE_COUNTRIES[country]
+    return hl, country, term_language
+
+
+def live_query(category, with_suffix=True):
+    """Build the Live search query for a built-in category in the live country."""
+    original = str(category or '').strip()
+    identifier = _category_identifier(original)
+    if not identifier:
+        return original  # free-text query: leave untouched
+    country = live_country()
+    _hl, language, qualifier = _LIVE_COUNTRIES[country]
+    terms = _CATEGORY_TERMS.get(language) or _LIVE_EXTRA_TERMS.get(language) or _CATEGORY_TERMS['en']
+    term = terms.get(identifier) or _CATEGORY_TERMS['en'].get(identifier, original)
+    suffix = _LIVE_SUFFIX.get(language) or _LIVE_EXTRA_SUFFIX.get(language, 'live')
+    parts = [term]
+    if with_suffix and identifier != 'live' and suffix.casefold() not in term.casefold():
+        parts.append(suffix)
+    if qualifier:
+        parts.append(qualifier)
+    return ' '.join(parts)
+
+
+def _non_latin_ratio(text):
+    letters = [ch for ch in str(text or '') if ch.isalpha()]
+    if not letters:
+        return 0.0
+    foreign = sum(1 for ch in letters if ord(ch) > 0x024F)
+    return foreign / float(len(letters))
+
+
+def live_title_matches(title):
+    """Reject titles mostly written in a script foreign to the live country."""
+    _hl, _gl, language = live_locale()
+    if language not in _LATIN_LIVE_LANGUAGES:
+        return True
+    return _non_latin_ratio(title) < 0.3
+
+
+def configure_live():
+    """Apply the Live country's locale to Scrapetube for this request."""
+    global _active_language, _active_country
+    configure()
+    hl, gl, _language = live_locale()
+    _active_language = hl
+    _active_country = gl
+    return '{0}:{1}'.format(hl, gl)
+
+
 def _setting(name, default):
     try:
         value = kodi.setting(name)

@@ -31,9 +31,11 @@ from . import storage
 _BUNDLED_ENGINE_PATH = os.path.dirname(__file__)
 # Keep fallbacks mobile-only.  TV clients cause anonymous "Please sign in" and
 # "The page needs to be reloaded" responses on this device.
+# The plain iOS client fails on every video in the current logs and only adds
+# delay before the compatibility client answers, so ask the working one first.
 _DIRECT_CLIENT_ATTEMPTS = (
-    ('iOS', ('ios',)),
     ('iOS compatibility', ('ios_testsuite_params',)),
+    ('iOS', ('ios',)),
 )
 # Music had been pinned to Android compatibility, whose combined file is often
 # 360p only. Try the same iOS mobile clients used by trailers first: they
@@ -132,6 +134,8 @@ def _playback_profile(profile):
         return 'music'
     if value == 'subscription':
         return 'subscription'
+    if value == 'compat':
+        return 'compat'
     return 'default'
 
 
@@ -709,9 +713,20 @@ def _pick_trailer_compatibility_stream(streams, audio_only, fast_start,
     return max(candidates, key=key) if candidates else None
 
 
+# Used when YouTube's HLS audio is stuck for a video: one combined (audio +
+# video) file opens at once, without InputStream Adaptive.
+_COMPAT_CLIENT_ATTEMPTS = (
+    ('Android compatibility', ('android_testsuite_params',)),
+    ('iOS compatibility', ('ios_testsuite_params',)),
+)
+
+
 def _client_attempts(profile):
     """Choose the bounded mobile client sequence for the playback profile."""
-    return _MUSIC_CLIENT_ATTEMPTS if _playback_profile(profile) == 'music' else _DIRECT_CLIENT_ATTEMPTS
+    profile = _playback_profile(profile)
+    if profile == 'compat':
+        return _COMPAT_CLIENT_ATTEMPTS
+    return _MUSIC_CLIENT_ATTEMPTS if profile == 'music' else _DIRECT_CLIENT_ATTEMPTS
 
 
 def _resolve_from_mobile_clients(video_id, audio_only, profile):
@@ -835,13 +850,16 @@ def _request_subscription_original_audio(video_id):
     })
 
 
-def play(video_id, title='', image='', profile='default'):
+def play(video_id, title='', image='', profile='default', preview=False):
+    """Resolve and play. ``preview`` plays inside the current screen."""
     profile = _playback_profile(profile)
     audio_only = kodi.setting('audio_only') == 'true'
     max_height = _quality_value(profile)
     resolved = resolve(video_id, audio_only=audio_only, profile=profile)
     if not resolved:
         _clear_resolve_slot()
+        if preview:
+            return False
         kodi.infoDialog(ui.text(30179, 'Unable to obtain a playable video.'))
         _resolve_failure()
         return
@@ -876,4 +894,6 @@ def play(video_id, title='', image='', profile='default'):
         inputstream_type='adaptive',
         mimetype='application/x-mpegURL' if is_hls else None,
         inputstream_properties=inputstream_properties,
+        resolved_mode=not preview,
+        windowed=bool(preview),
     )

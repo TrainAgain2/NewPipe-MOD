@@ -731,3 +731,63 @@ msgstr "Trace TV"
 msgctxt "#30212"
 msgid "Live music channel"
 msgstr "Canal de muzică live"
+
+msgctxt "#30213"
+msgid "Live country"
+msgstr "Țara transmisiunilor live"
+
+msgctxt "#30214"
+msgid "Country of the broadcasts shown in Live. The search uses that country's language and name."
+msgstr "Țara transmisiunilor afișate în Live. Căutarea folosește limba și numele acelei țări."
+
+msgctxt "#30215"
+msgid "Same as content country"
+msgstr "La fel ca țara conținutului"
+
+msgctxt "#30216"
+msgid "Home"
+msgstr "Acasă"
+
+msgctxt "#30217"
+msgid "Subscriptions"
+msgstr "Abonamente"
+
+msgctxt "#30218"
+msgid "Channels"
+msgstr "Canale"
+
+msgctxt "#30219"
+msgid "Playlists"
+msgstr "Playlisturi"
+
+msgctxt "#30220"
+msgid "History"
+msgstr "Istoric"
+
+msgctxt "#30221"
+msgid "Account"
+msgstr "Cont"
+
+msgctxt "#30222"
+msgid "Loading…"
+msgstr "Se încarcă…"
+
+msgctxt "#30223"
+msgid "Nothing here yet"
+msgstr "Încă nimic aici"
+
+msgctxt "#30224"
+msgid "Watch later"
+msgstr "Vizionează mai târziu"
+
+msgctxt "#30225"
+msgid "LIVE"
+msgstr "LIVE"
+
+msgctxt "#30226"
+msgid "Connect your YouTube account in Account"
+msgstr "Conectează contul YouTube din Cont"
+
+msgctxt "#30227"
+msgid "Live chat"
+msgstr "Chat live"

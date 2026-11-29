@@ -203,10 +203,12 @@ def list_playlist_videos(url, limit=None, sleep=1, add_prefix=True, thumb_qualit
 
 
 def list_search(
-    query, limit=None, sleep=1, sort_by="relevance", results_type="video", add_prefix=True, thumb_quality=-1, add_url=YT_PREFIX, cookies=None
+    query, limit=None, sleep=1, sort_by="relevance", results_type="video", add_prefix=True, thumb_quality=-1, add_url=YT_PREFIX, cookies=None,
+    live_only=False
 ):
 
-    items_list = list(get_search(query, limit, sleep, sort_by, results_type, cookies=cookies))
+    items_list = list(get_search(query, limit, sleep, sort_by, results_type, cookies=cookies,
+                                 live_only=live_only))
 
     if results_type == 'video':
 

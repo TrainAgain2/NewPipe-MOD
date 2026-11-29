@@ -401,7 +401,7 @@ def playlist_maker(items=None, argv=None):
 def resolve(
         url, meta=None, icon=None, dash=False, manifest_type=None, inputstream_type='adaptive', headers=None,
         mimetype=None, resolved_mode=True, live=False, verify=True, licence_type=None, licence_key=None,
-        inputstream_properties=None
+        inputstream_properties=None, windowed=False
 ):
 
     """
@@ -546,7 +546,8 @@ def resolve(
     if resolved_mode:
         kodi.resolve(syshandle, True, item)
     else:
-        kodi.player().play(url, item)
+        # windowed=True keeps the GUI on screen (used by in-screen previews).
+        kodi.player().play(url, item, windowed)
 
 
 def run_builtin(

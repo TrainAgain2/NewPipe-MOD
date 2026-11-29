@@ -779,3 +779,63 @@ msgstr ""
 msgctxt "#30212"
 msgid "Live music channel"
 msgstr ""
+
+msgctxt "#30213"
+msgid "Live country"
+msgstr ""
+
+msgctxt "#30214"
+msgid "Country of the broadcasts shown in Live. The search uses that country's language and name."
+msgstr ""
+
+msgctxt "#30215"
+msgid "Same as content country"
+msgstr ""
+
+msgctxt "#30216"
+msgid "Home"
+msgstr ""
+
+msgctxt "#30217"
+msgid "Subscriptions"
+msgstr ""
+
+msgctxt "#30218"
+msgid "Channels"
+msgstr ""
+
+msgctxt "#30219"
+msgid "Playlists"
+msgstr ""
+
+msgctxt "#30220"
+msgid "History"
+msgstr ""
+
+msgctxt "#30221"
+msgid "Account"
+msgstr ""
+
+msgctxt "#30222"
+msgid "Loading…"
+msgstr ""
+
+msgctxt "#30223"
+msgid "Nothing here yet"
+msgstr ""
+
+msgctxt "#30224"
+msgid "Watch later"
+msgstr ""
+
+msgctxt "#30225"
+msgid "LIVE"
+msgstr ""
+
+msgctxt "#30226"
+msgid "Connect your YouTube account in Account"
+msgstr ""
+
+msgctxt "#30227"
+msgid "Live chat"
+msgstr ""

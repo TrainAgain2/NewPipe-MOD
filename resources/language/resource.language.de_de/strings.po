@@ -731,3 +731,63 @@ msgstr "Trace TV"
 msgctxt "#30212"
 msgid "Live music channel"
 msgstr "Live-Musiksender"
+
+msgctxt "#30213"
+msgid "Live country"
+msgstr "Live-Land"
+
+msgctxt "#30214"
+msgid "Country of the broadcasts shown in Live. The search uses that country's language and name."
+msgstr "Land der in Live gezeigten Übertragungen. Die Suche nutzt Sprache und Namen dieses Landes."
+
+msgctxt "#30215"
+msgid "Same as content country"
+msgstr "Wie Inhaltsland"
+
+msgctxt "#30216"
+msgid "Home"
+msgstr "Startseite"
+
+msgctxt "#30217"
+msgid "Subscriptions"
+msgstr "Abos"
+
+msgctxt "#30218"
+msgid "Channels"
+msgstr "Kanäle"
+
+msgctxt "#30219"
+msgid "Playlists"
+msgstr "Playlists"
+
+msgctxt "#30220"
+msgid "History"
+msgstr "Verlauf"
+
+msgctxt "#30221"
+msgid "Account"
+msgstr "Konto"
+
+msgctxt "#30222"
+msgid "Loading…"
+msgstr "Wird geladen…"
+
+msgctxt "#30223"
+msgid "Nothing here yet"
+msgstr "Noch nichts hier"
+
+msgctxt "#30224"
+msgid "Watch later"
+msgstr "Später ansehen"
+
+msgctxt "#30225"
+msgid "LIVE"
+msgstr "LIVE"
+
+msgctxt "#30226"
+msgid "Connect your YouTube account in Account"
+msgstr "Verbinde dein YouTube-Konto unter Konto"
+
+msgctxt "#30227"
+msgid "Live chat"
+msgstr "Live-Chat"

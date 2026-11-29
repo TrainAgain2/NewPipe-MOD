@@ -821,6 +821,16 @@ def _youtube_tv_playlists(payload):
     return list(found.values())
 
 
+def _content_locale():
+    """The language/country chosen in NewPipe's settings, so the titles of
+    the account feeds come in that language (YouTube translates them)."""
+    try:
+        from . import localization
+        return localization.content_language(), localization.content_country()
+    except Exception:
+        return 'pt-PT', 'PT'
+
+
 def _tv_browse_context(browse_id='FEsubscriptions', params='', extra=None):
     """Build the same TVHTML5 browse envelope as NewPipe MOD's AppClient.TV.
 
@@ -836,6 +846,7 @@ def _tv_browse_context(browse_id='FEsubscriptions', params='', extra=None):
     version = (provider or {}).get('tv_client_version') or _TV_CLIENT_VERSION_FALLBACK
     visitor_data = (provider or {}).get('visitor_data') or ''
     offset_minutes = int(-time.timezone / 60)
+    hl, gl = _content_locale()
     body = {
         'context': {
             'client': {
@@ -851,8 +862,10 @@ def _tv_browse_context(browse_id='FEsubscriptions', params='', extra=None):
                 },
                 'webpSupport': False,
                 'animatedWebpSupport': True,
-                'acceptLanguage': 'pt-PT',
-                'acceptRegion': 'PT',
+                'hl': hl,
+                'gl': gl,
+                'acceptLanguage': hl,
+                'acceptRegion': gl,
                 'utcOffsetMinutes': str(offset_minutes),
                 'visitorData': visitor_data,
             },
@@ -909,6 +922,7 @@ def _youtube_tv_headers(access_token, version, visitor_data, page_id=''):
     }
     if visitor_data:
         headers['X-Goog-Visitor-Id'] = visitor_data
+    headers['Accept-Language'] = _content_locale()[0]
     # NewPipe MOD attaches this after selecting the current personal/brand account.
     if page_id:
         headers['X-Goog-Pageid'] = page_id
@@ -1012,12 +1026,15 @@ def sync_library():
             _contains_renderer(subscriptions, 'genericPromoRenderer')):
         raise YouTubeSyncError(
             'YouTube TV did not accept the linked account for the subscriptions screen')
+    storage.set_youtube_library_locale('{0}:{1}'.format(*_content_locale()))
     storage.set_youtube_library('subscription_feed', feed)
     storage.set_youtube_library('subscribed_channels', channels)
 
     # These are the same YouTube TV browse IDs used by NewPipe MOD. A failure in
     # an optional account section must not discard a successfully read feed.
     optional = (
+        # YouTube TV "Home" (recommendations), shown first in My YouTube.
+        ('home_feed', 'FEwhat_to_watch', '', _youtube_tv_videos),
         ('watch_later', 'FEmy_youtube', 'cAc=', _youtube_tv_videos),
         ('remote_history', 'FEhistory', '', _youtube_tv_videos),
         ('saved_playlists', 'FEplaylist_aggregation', '', _youtube_tv_playlists),

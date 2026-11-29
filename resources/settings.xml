@@ -134,6 +134,54 @@
 					</constraints>
 					<control type="list" format="string"/>
 				</setting>
+				<setting id="live_country" type="string" label="30213" help="30214">
+					<level>0</level>
+					<default>auto</default>
+					<constraints>
+						<options>
+							<option label="30215">auto</option>
+							<option label="30120">BR</option>
+							<option label="30121">PT</option>
+							<option label="30122">AO</option>
+							<option label="30123">MZ</option>
+							<option label="30124">CV</option>
+							<option label="30125">US</option>
+							<option label="30126">CA</option>
+							<option label="30127">GB</option>
+							<option label="30128">IE</option>
+							<option label="30129">ES</option>
+							<option label="30130">FR</option>
+							<option label="30131">DE</option>
+							<option label="30132">IT</option>
+							<option label="30133">NL</option>
+							<option label="30134">BE</option>
+							<option label="30135">CH</option>
+							<option label="30136">AT</option>
+							<option label="30137">SE</option>
+							<option label="30138">NO</option>
+							<option label="30139">DK</option>
+							<option label="30140">FI</option>
+							<option label="30141">PL</option>
+							<option label="30142">RO</option>
+							<option label="30143">TR</option>
+							<option label="30144">GR</option>
+							<option label="30145">IN</option>
+							<option label="30146">JP</option>
+							<option label="30147">KR</option>
+							<option label="30148">ID</option>
+							<option label="30149">PH</option>
+							<option label="30150">AU</option>
+							<option label="30151">NZ</option>
+							<option label="30152">MX</option>
+							<option label="30153">AR</option>
+							<option label="30154">CL</option>
+							<option label="30155">CO</option>
+							<option label="30156">PE</option>
+							<option label="30157">ZA</option>
+						</options>
+					</constraints>
+					<control type="list" format="string"/>
+				</setting>
 				<setting id="trailer_language" type="string" label="30052" help="30053">
 					<level>0</level>
 					<default>en_original</default>

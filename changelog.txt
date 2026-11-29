@@ -1,3 +1,116 @@
+[B]1.4.87 MOD[/B]
+- My YouTube: bottom bar, section titles, messages and LIVE badge translated (Portuguese BR/PT, Spanish, French, Italian, German, Dutch, Romanian, Turkish, Japanese, Korean)
+
+[B]1.4.86 MOD[/B]
+- My YouTube: the account videos are fetched again as soon as the content language/country in the settings is different from the one they were saved in (no more old English titles after changing it)
+
+[B]1.4.85 MOD[/B]
+- My YouTube: the time next to the frame counts down (time left) while the video plays
+- Account feeds (Home, Subscriptions, Watch later, History...) are asked in the language/country chosen in NewPipe's settings, so titles come translated
+
+[B]1.4.84 MOD[/B]
+- My YouTube: bottom bar titles in red; the highlighted one turns white on the red pill
+
+[B]1.4.83 MOD[/B]
+- Faster start: the stream is asked first from the client that actually answers (the plain iOS client always failed and only added waiting time)
+- Includes 1.4.82 fix: videos no longer restart from the beginning in 360p
+
+[B]1.4.82 MOD[/B]
+- Fix: normal videos were wrongly restarted from the beginning in 360p a few seconds after opening (the slow-start check misread every video as stuck)
+- The slow-start rescue now only acts when the video clock really stays at 0 for 12 s
+- Videos wrongly marked as slow by 1.4.80/1.4.81 are forgotten (back to normal quality)
+
+[B]1.4.81 MOD[/B]
+- My YouTube: LIVE shown in red (cards, info and a red badge on the big frame)
+- Live chat next to the frame while a live plays in the frame (read-only, updates by itself); hidden in fullscreen
+
+[B]1.4.80 MOD[/B]
+- My YouTube: when a video's sound does not start within ~9 s (YouTube HLS audio stuck, up to 30 s on some videos), it switches to the combined audio+video file and plays at once
+- Those videos are remembered and open directly with the fast file next time
+
+[B]1.4.79 MOD[/B]
+- My YouTube: Channels and Playlists now open inside the screen itself (cards in the row), no more Kodi folder
+- Clicking a channel shows its videos in the row (lives first); clicking a playlist shows its videos
+- Back returns to the channel/playlist list, then to the bottom bar
+- "Go to channel" in the card menu also opens inside the screen
+
+[B]1.4.78 MOD[/B]
+- Lives: back to reopening the audio track instead of stepping back 1 s (the step back made lives restart the audio at 0 and go silent)
+- The live audio fix still runs every time, also when the same live is opened again
+
+[B]1.4.77 MOD[/B]
+- My YouTube: Back from Channels, Playlists and Account folders returns to My YouTube (same tab and card) instead of the Kodi Home
+
+[B]1.4.76 MOD[/B]
+- My YouTube: lives now open the row (Home and Subscriptions), not at the end
+- Lives: audio is reopened by stepping back 1 s, like normal videos
+- The audio fix now runs every time a video starts, also when the same live is opened a second time
+
+[B]1.4.75 MOD[/B]
+- My YouTube: a card only plays after 5 s standing on it
+- A video started for a card you already left is stopped right away (no more video/sound playing behind the screen or jumping to fullscreen)
+- Leaving My YouTube stops the in-frame video
+- The frame only switches to the video once it really plays (lives included)
+- The videos stay the same during the whole visit; refresh only when entering
+
+[B]1.4.74 MOD[/B]
+- My YouTube: thumbnails and the big frame now keep their real 16:9 shape on wide phone screens (no more cut pictures)
+- Card titles smaller and narrower
+- My YouTube refreshes once when opening (waits for the fresh copy) and no longer reloads a few seconds later
+
+[B]1.4.73 MOD[/B]
+- My YouTube: card titles fixed in two short lines (no more sliding/cut text)
+- The current card stays highlighted while its video plays in the PIP, so you can change right away
+- Live videos: audio is reopened automatically ~1.5 s after start (no more silent lives)
+
+[B]1.4.72 MOD[/B]
+- My YouTube: smaller cards (6 fit fully on screen); titles on up to two lines, aligned left, no longer cut on both sides
+- Live videos also play in the preview frame
+
+[B]1.4.71 MOD[/B]
+- My YouTube: the preview always stays inside the big frame; fullscreen opens only when you click the card
+- Removed the clickable big frame from 1.4.70
+
+[B]1.4.69 MOD[/B]
+- My YouTube is now a real Kodi window: fullscreen video opens directly on top of it and Back / end of video returns to it; Channels and Playlists also return to it
+- Fix: Kodi could freeze when a preview was stopped while still loading (stop now waits for the first frame)
+- Previews and the 1-second audio fix are skipped for live streams (seeking broke them)
+- Card thumbnails: rounded corners applied (no more square image over a rounded frame)
+
+[B]1.4.68 MOD[/B]
+- My YouTube: OK on a video goes straight to fullscreen (no NewPipe menu shown in between)
+- Back from Channels / Playlists returns to the My YouTube screen instead of the main menu
+- Card thumbnails now really have rounded corners (mask loaded by full path)
+
+[B]1.4.67 MOD[/B]
+- My YouTube: the big preview frame is square again (rounded corners stay only on the cards)
+- Videos that started without sound: NewPipe now steps back 1 second automatically after start, which brings the audio back
+- Home is different on every visit: new recommendations are requested on each opening and the screen reloads when they arrive; already-shown and watched videos move to the back
+
+[B]1.4.66 MOD[/B]
+- My YouTube: the focused video starts playing inside the big frame after 3 seconds (no fullscreen); OK switches that same playback to fullscreen
+- Rounded corners on the cards, the big preview and the bottom bar highlight
+
+[B]1.4.65 MOD[/B]
+- My YouTube now opens its own YouTube-style screen: big preview of the focused video, a row of videos and a fixed bottom bar (Home, Shorts, Subscriptions, Channels, Watch later, Playlists, History, Account)
+- After a video ends the screen comes back on the same tab and position
+- Ads and duplicate cards (e.g. "... Premium", "Black Week") are removed from Home
+
+[B]1.4.64 MOD[/B]
+- My YouTube opens like the YouTube app: your account's Home videos appear straight away
+- Sections (Shorts, My subscriptions, Channels, Watch Later, Playlists, History, account) moved to the bottom of the list
+
+[B]1.4.63 MOD[/B]
+- My YouTube updates by itself: opening it with data older than 10 minutes refreshes the account in the background and reloads the list
+- The linked account is also refreshed silently every 30 minutes while Kodi is open (no need to reconnect)
+
+[B]1.4.62 MOD[/B]
+- New setting "Live country": Live shows broadcasts from the chosen country (search in that country's language and name)
+- Live results written mostly in a foreign script (e.g. Bengali, Arabic) are hidden for Latin-script countries
+
+[B]1.4.61 MOD[/B]
+- Live now shows only channels broadcasting right now (YouTube "Live" filter); recordings of past streams are no longer listed
+
 [B]1.4.60 MOD[/B]
 - Trace TV channels start faster: HLS is opened by InputStream Adaptive (one quality) instead of Kodi probing every quality first
 - Mirrors are checked in parallel with a 3 s limit, and the working one is remembered for 10 minutes

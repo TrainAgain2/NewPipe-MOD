@@ -3,7 +3,7 @@ import hashlib
 import json
 import time
 from typing import Generator, Union
-from urllib.parse import quote
+from urllib.parse import quote, quote_plus
 
 import requests
 
@@ -256,6 +256,36 @@ def get_playlist(
     for video in videos:
         yield video
 
+_SORT_PROTO = {"A": 0, "E": 1, "I": 2, "M": 3}
+
+
+def _live_search_params(sort_letter: str = "A") -> str:
+    """Build the ``sp`` value for: type=video + feature=live (+ sort order)."""
+    filters = b"\x10\x01" + b"\x40\x01"  # type=video, live=true
+    raw = b"\x08" + _encode_varint(_SORT_PROTO.get(sort_letter, 0))
+    raw += b"\x12" + _encode_varint(len(filters)) + filters
+    return quote_plus(base64.b64encode(raw).decode("ascii"))
+
+
+def _detect_live_now(item: dict) -> bool:
+    """True only for a stream that is broadcasting now (not VOD/upcoming)."""
+    if not isinstance(item, dict):
+        return False
+    if item.get("is_live"):
+        return True
+    if item.get("upcomingEventData"):
+        return False
+    for badge in item.get("badges") or []:
+        style = _safe_get(badge, "metadataBadgeRenderer", "style", default="")
+        if style == "BADGE_STYLE_TYPE_LIVE_NOW":
+            return True
+    for overlay in item.get("thumbnailOverlays") or []:
+        style = _safe_get(overlay, "thumbnailOverlayTimeStatusRenderer", "style", default="")
+        if style == "LIVE":
+            return True
+    return False
+
+
 def get_search(
     query: str,
     limit: int = None,
@@ -264,6 +294,7 @@ def get_search(
     results_type: Literal["video", "channel", "playlist", "movie"] = "video",
     proxies: dict = None,
     cookies: Union[dict, str] = None,
+    live_only: bool = False,
 ) -> Generator[dict, None, None]:
 
     """Search youtube and get videos.
@@ -315,6 +346,10 @@ def get_search(
     }
 
     param_string = f"CA{sort_by_map[sort_by]}SAhA{results_type_map[results_type][0]}"
+    if live_only:
+        # YouTube's own "Live" search filter (SearchParams.filters.features
+        # field 8). Returns only streams broadcasting right now, never VODs.
+        param_string = _live_search_params(sort_by_map[sort_by])
     url = f"https://www.youtube.com/results?search_query={query}&sp={param_string}"
     api_endpoint = "https://www.youtube.com/youtubei/v1/search"
     videos = get_videos(
@@ -322,6 +357,8 @@ def get_search(
         cookies=cookies,
     )
     for video in videos:
+        if isinstance(video, dict) and results_type in ("video", "movie"):
+            video["is_live"] = _detect_live_now(video)
         yield video
 
 def get_video(

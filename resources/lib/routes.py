@@ -488,8 +488,9 @@ def root():
          'isFolder': 'True', 'isPlayable': 'False'},
         {'title': 30051, 'action': 'trailers', 'icon': _icon('trailers'), 'image': _icon('trailers'),
          'isFolder': 'True', 'isPlayable': 'False'},
-        {'title': 30084, 'action': 'subscriptions', 'icon': _icon('subscriptions'),
-         'image': _icon('subscriptions'), 'isFolder': 'True', 'isPlayable': 'False'},
+        # My YouTube opens its own YouTube-style screen (not a folder list).
+        {'title': 30084, 'action': 'my_youtube', 'icon': _icon('subscriptions'),
+         'image': _icon('subscriptions'), 'isFolder': 'False', 'isPlayable': 'False'},
         {'title': 30005, 'action': 'open_settings', 'icon': _icon('settings'), 'image': _icon('settings'),
          'isFolder': 'False', 'isPlayable': 'False'},
     ])
@@ -640,10 +641,21 @@ def _random_music_discovery_results(requested):
     return source
 
 
-def _live_results(query, limit):
-    items = [entry for entry in yt.fresh_live_videos(query, limit=limit * 3) if entry[0].get('is_live')]
-    if not items:
-        return yt.fresh_live_videos(query + ' live', limit=limit)
+def _live_results(query, limit, base_query=None):
+    """Only streams broadcasting right now; never fall back to recordings."""
+    try:
+        items = yt.fresh_live_videos(query, limit=limit)
+    except Exception as exc:
+        log('NewPipe live search failed: {0}'.format(exc))
+        items = []
+    if not items and base_query and base_query != query:
+        # The live filter already limits results to live streams, so the
+        # bare category (without the "ao vivo" suffix) widens the pool.
+        try:
+            items = yt.fresh_live_videos(base_query, limit=limit)
+        except Exception as exc:
+            log('NewPipe live search failed: {0}'.format(exc))
+            items = []
     return items
 
 
@@ -689,9 +701,12 @@ def live(query=None, page=1):
             'live_category', LIVE_CATEGORIES, 'news')
     else:
         query = _LEGACY_LIVE_QUERIES.get(query, query)
-    query = localization.category_query(query, live=True)
+    # Category ids become "<term> <live word> <country>" in the language of
+    # the Live country chosen in settings; free text stays untouched.
+    base_query = localization.live_query(query, with_suffix=False)
+    query = localization.live_query(query)
     _build_paged(
-        lambda limit: _live_results(query, limit),
+        lambda limit: _live_results(query, limit, base_query),
         lambda entry: _video_item(*entry),
         'live',
         {'query': query},
@@ -989,13 +1004,38 @@ def bookmarks(page=1):
     )
 
 
-@urldispatcher.register('subscriptions')
-def subscriptions():
-    account = youtube_sync.status()
-    # Match the account hub of plugin.video.youtube: account folders first,
-    # then connection controls. Every folder reads a locally saved snapshot;
-    # the background service synchronizes automatically after QR approval.
-    controls = [
+# The account snapshot is refreshed by the background service, never while a
+# folder is opening. Entering any My YouTube folder with a snapshot older than
+# this asks the service for a silent refresh; it then reloads the open folder.
+_ACCOUNT_REFRESH_AFTER = 10 * 60
+
+
+def _request_account_refresh(account=None, max_age=None):
+    try:
+        account = account if account is not None else youtube_sync.status()
+        if not account.get('connected') or account.get('pending'):
+            return
+        age = int(time.time()) - storage.youtube_library_updated_at()
+        # Snapshots saved before 1.4.64 have no Home feed yet.
+        limit = _ACCOUNT_REFRESH_AFTER if max_age is None else max_age
+        # Language/country changed in the settings: fetch the titles again.
+        locale_changed = storage.youtube_library_locale() != localization.cache_key()
+        if locale_changed or age >= limit or not storage.get_youtube_library('home_feed'):
+            storage.request_youtube_sync()
+            log('NewPipe My YouTube: cópia com {0}s; atualização pedida ao serviço'.format(age))
+            return True
+    except Exception as exc:
+        log('NewPipe My YouTube: pedido de atualização falhou: {0}'.format(exc))
+    return False
+
+
+# My YouTube opens like the YouTube app: the Home videos come first and the
+# sections (Shorts, Subscriptions, Library...) sit at the bottom of the list.
+_MY_YOUTUBE_MAX_VIDEOS = 100
+
+
+def _my_youtube_sections(account):
+    sections = [
         _route_folder(30085, 'subscription_feed', _icon('feed')),
         _route_folder(30083, 'subscription_channels', _icon('subscriptions')),
         _route_folder(30086, 'watch_later', _icon('bookmarks')),
@@ -1003,26 +1043,43 @@ def subscriptions():
         _route_folder(30004, 'account_history', _icon('history')),
     ]
     if account.get('pending'):
-        controls.append({
+        sections.append({
             'title': 30064, 'action': 'youtube_connect', 'image': _account_icon('wait'),
             'artwork': _artwork(_account_icon('wait')), 'isFolder': 'True', 'isPlayable': 'False',
         })
     elif not account.get('connected'):
-        controls.append({
+        sections.append({
             'title': 30060, 'action': 'youtube_connect', 'image': _account_icon('connect'),
             'artwork': _artwork(_account_icon('connect')), 'isFolder': 'True', 'isPlayable': 'False',
         })
     else:
-        # Linking and importing run in the service immediately after browser
-        # approval. The account hub intentionally has no manual confirmation
-        # or sync button.
-        controls.extend([
-            {
-                'title': 30062, 'action': 'youtube_disconnect', 'image': _account_icon('cancel', 'history'),
-                'artwork': _artwork(_account_icon('cancel', 'history')), 'isFolder': 'False', 'isPlayable': 'False',
-            },
-        ])
-    _build(controls, content='files')
+        sections.append({
+            'title': 30062, 'action': 'youtube_disconnect', 'image': _account_icon('cancel', 'history'),
+            'artwork': _artwork(_account_icon('cancel', 'history')), 'isFolder': 'False', 'isPlayable': 'False',
+        })
+    return sections
+
+
+@urldispatcher.register('my_youtube')
+def my_youtube():
+    """YouTube-app style screen: preview, video row and bottom section bar."""
+    from . import my_youtube as screen
+    # Every opening asks for fresh recommendations (at most once a minute);
+    # the screen reloads itself when they arrive.
+    wait = _request_account_refresh(max_age=60)
+    try:
+        screen.open_screen(shorts_loader=_shorts_results, wait_sync=wait)
+    except Exception as exc:
+        log('NewPipe My YouTube screen failed, using folder view: {0}'.format(exc))
+        xbmc.executebuiltin('ActivateWindow(Videos,plugin://plugin.video.newpipe/?action=subscriptions,return)')
+
+
+@urldispatcher.register('subscriptions')
+def subscriptions():
+    account = youtube_sync.status()
+    _request_account_refresh(account)
+    # Folder fallback of the My YouTube screen: sections only.
+    _build(_my_youtube_sections(account), content='files')
 
 
 def _subscription_channel_item(sub):
@@ -1038,6 +1095,7 @@ def _subscription_channel_item(sub):
 @urldispatcher.register('subscription_channels', kwargs=['page'])
 def subscription_channels(page=1):
     """List the imported/local channel cards in their own NewPipe MOD-style folder."""
+    _request_account_refresh()
     _build_paged(
         lambda limit: storage.get_subscriptions(),
         _subscription_channel_item,
@@ -1067,6 +1125,7 @@ def _account_video_item(entry, remove_watch_later=False, profile='default'):
 @urldispatcher.register('subscription_feed', kwargs=['page'])
 def subscription_feed(page=1):
     """Display the saved authenticated TV feed, with a local-feed fallback."""
+    _request_account_refresh()
     source = storage.get_youtube_library('subscription_feed')
     if not source:
         # Existing manual channel subscriptions still work without a TV login.
@@ -1093,6 +1152,7 @@ def _unique_videos(*collections):
 @urldispatcher.register('watch_later', kwargs=['page'])
 def watch_later(page=1):
     """Account Watch Later snapshot plus the private local fallback list."""
+    _request_account_refresh()
     source = _unique_videos(
         storage.get_youtube_library('watch_later'), storage.get_watch_later())
     _build_paged(
@@ -1127,6 +1187,7 @@ def watch_later_remove(url):
 @urldispatcher.register('saved_playlists', kwargs=['page'])
 def saved_playlists(page=1):
     """Saved account playlists followed by the old local bookmark list."""
+    _request_account_refresh()
     remote = storage.get_youtube_library('saved_playlists')
     local = storage.get_bookmarks()
     seen = set()
@@ -1142,6 +1203,7 @@ def saved_playlists(page=1):
 @urldispatcher.register('account_history', kwargs=['page'])
 def account_history(page=1):
     """Use the account-history snapshot when present; retain local history offline."""
+    _request_account_refresh()
     source = storage.get_youtube_library('remote_history')
     if not source:
         history(page)

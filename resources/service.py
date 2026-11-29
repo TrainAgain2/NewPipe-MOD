@@ -6,6 +6,7 @@ from __future__ import absolute_import
 import json
 import os
 import sys
+import threading
 import time
 
 import xbmc
@@ -67,6 +68,89 @@ def _synchronize_authorized_account():
         pass
     _open_account_menu()
     return True
+
+
+# --- Automatic My YouTube refresh ------------------------------------------
+# The account folders read a local snapshot so they open instantly. The
+# snapshot is renewed here, off the UI thread: when a My YouTube folder asks
+# for it (snapshot older than 10 min) and every 30 min while Kodi runs.
+_AUTO_SYNC_INTERVAL = 30 * 60
+_AUTO_SYNC_RETRY_AFTER_ERROR = 5 * 60
+_ACCOUNT_ACTIONS = (
+    'action=subscriptions', 'action=subscription_feed', 'action=subscription_channels',
+    'action=watch_later', 'action=saved_playlists', 'action=account_history',
+)
+_auto_sync_lock = threading.Lock()
+_auto_sync_state = {'running': False, 'last_try': 0.0}
+
+
+def _library_signature():
+    names = ('home_feed', 'subscription_feed', 'watch_later', 'remote_history',
+             'saved_playlists', 'subscribed_channels')
+    parts = []
+    for name in names:
+        for entry in storage.get_youtube_library(name):
+            if isinstance(entry, dict):
+                parts.append(str(entry.get('video_id') or entry.get('url') or ''))
+        parts.append('|')
+    return ''.join(parts)
+
+
+def _refresh_open_account_folder():
+    """Reload the visible folder only when it is one of the My YouTube lists."""
+    try:
+        path = xbmc.getInfoLabel('Container.FolderPath') or ''
+    except Exception:
+        return
+    if 'plugin.video.newpipe' not in path:
+        return
+    if not any(action in path for action in _ACCOUNT_ACTIONS):
+        return
+    if xbmcgui.getCurrentWindowDialogId() != 9999:
+        return  # a dialog (e.g. the My YouTube screen) is on top
+    xbmc.executebuiltin('Container.Refresh')
+    xbmc.log('[NewPipe YouTube] lista My YouTube recarregada', xbmc.LOGINFO)
+
+
+def _silent_account_sync():
+    try:
+        before = _library_signature()
+        summary = youtube_sync.sync_library()
+        xbmc.log('[NewPipe YouTube] atualização automática: {0} canais, {1} vídeos'.format(
+            summary.get('channels', 0), summary.get('videos', 0)), xbmc.LOGINFO)
+        if _library_signature() != before:
+            _refresh_open_account_folder()
+    except Exception as exc:
+        xbmc.log('[NewPipe YouTube] atualização automática falhou: {0}'.format(exc),
+                 xbmc.LOGWARNING)
+    finally:
+        with _auto_sync_lock:
+            _auto_sync_state['running'] = False
+
+
+def _maybe_auto_sync():
+    requested = storage.take_youtube_sync_request()
+    now = time.time()
+    with _auto_sync_lock:
+        if _auto_sync_state['running']:
+            return
+        try:
+            account = youtube_sync.status()
+        except Exception:
+            return
+        if not account.get('connected') or account.get('pending'):
+            return
+        age = now - storage.youtube_library_updated_at()
+        since_try = now - _auto_sync_state['last_try']
+        due = age >= _AUTO_SYNC_INTERVAL and since_try >= _AUTO_SYNC_RETRY_AFTER_ERROR
+        # A folder request is honoured at most once a minute.
+        if not (due or (requested and since_try >= 60)):
+            return
+        _auto_sync_state['running'] = True
+        _auto_sync_state['last_try'] = now
+    worker = threading.Thread(target=_silent_account_sync, name='NewPipeAccountSync')
+    worker.daemon = True
+    worker.start()
 
 
 def _open_account_menu():
@@ -245,9 +329,61 @@ class _PlaybackObserver(xbmc.Player):
 
     def __init__(self):
         super(_PlaybackObserver, self).__init__()
+        self._nudged_at = 0.0
 
     def onAVStarted(self):
+        self._start_audio_nudge()
         self._configure_audio()
+
+    def _start_audio_nudge(self):
+        """YouTube HLS sometimes opens with a stalled audio track (no sound).
+        Stepping back one second re-opens the audio stream, so do it once
+        automatically, ~1.5 s after a NewPipe video starts."""
+        try:
+            current = self.getPlayingFile()
+        except Exception:
+            return
+        lowered = (current or '').lower()
+        # Once per start (the same live can be opened again from cache with
+        # the same address, and it needs the nudge again).
+        if 'googlevideo' not in lowered or time.time() - self._nudged_at < 5:
+            return
+        live = 'yt_live_broadcast' in lowered or '/live/1' in lowered
+        self._nudged_at = time.time()
+        worker = threading.Thread(target=self._audio_nudge, args=(current, live),
+                                  name='NewPipeAudioNudge')
+        worker.daemon = True
+        worker.start()
+
+    def _audio_nudge(self, path, live=False):
+        monitor = xbmc.Monitor()
+        for _ in range(40):
+            if monitor.waitForAbort(0.25):
+                return
+            try:
+                if not self.isPlaying() or self.getPlayingFile() != path:
+                    return
+                position = self.getTime()
+            except Exception:
+                return
+            if position >= 1.5:
+                try:
+                    if live:
+                        # Never seek in a live: InputStream Adaptive restarts
+                        # the live audio at 0.0 and it goes silent. Re-select
+                        # the current audio track instead (reopens it).
+                        result = _rpc('Player.GetProperties', {
+                            'playerid': 1, 'properties': ['currentaudiostream']})
+                        index = int(((result or {}).get('currentaudiostream') or {}).get('index', 0))
+                        self.setAudioStream(index)
+                        xbmc.log('[NewPipe Playback] áudio do direto reaberto', xbmc.LOGINFO)
+                    else:
+                        self.seekTime(max(0.0, position - 1.0))
+                        xbmc.log('[NewPipe Playback] áudio reaberto (recuo de 1 s)', xbmc.LOGINFO)
+                except Exception as exc:
+                    xbmc.log('[NewPipe Playback] reabertura do áudio falhou: {0}'.format(exc),
+                             xbmc.LOGWARNING)
+                return
 
     def onPlayBackStarted(self):
         self._configure_audio()
@@ -305,6 +441,11 @@ def run():
                 if message != last_login_error:
                     xbmc.log('[NewPipe YouTube] serviço de ligação: {0}'.format(message), xbmc.LOGWARNING)
                     last_login_error = message
+            try:
+                _maybe_auto_sync()
+            except Exception as exc:
+                xbmc.log('[NewPipe YouTube] agendamento da atualização: {0}'.format(exc),
+                         xbmc.LOGWARNING)
         if monitor.waitForAbort(0.25):
             break
     del observer

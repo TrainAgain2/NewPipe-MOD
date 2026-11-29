@@ -115,7 +115,21 @@ def live_videos(query, limit=25):
 
 
 def fresh_live_videos(query, limit=25):
-    return _fresh_video_results(localization.regional_category_query(query), limit, 'relevance')
+    """Uncached search restricted by YouTube's "Live" filter (live now only)."""
+    locale = localization.configure_live()
+    # Ask for extra results: some are dropped by the country/script filter.
+    source = list_search(query, limit=limit * 2, sleep=0, sort_by='relevance',
+                         live_only=True) or []
+    # A live broadcast has no fixed duration; anything with one is a VOD.
+    source = [item for item in source
+              if (item.get('is_live') or not int(item.get('duration') or 0))
+              and localization.live_title_matches(item.get('title', ''))]
+    for item in source:
+        item['is_live'] = True
+    results = _dedupe_video_results(source, limit)
+    xbmc.log('[NewPipeLive] em direto: consulta={0} pedido={1} recebido={2} idioma={3}'.format(
+        query, limit, len(results), locale), xbmc.LOGINFO)
+    return results
 
 
 @cache_function(cache_duration(5))
