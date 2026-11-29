@@ -8,7 +8,7 @@ NewPipe MOD lets Kodi browse and play publicly available YouTube content without
 
 ## My YouTube — YouTube TV style screen (new in 1.4.61 – 1.4.87)
 
-![My YouTube screen](docs/images/my-youtube.jpg)
+![My YouTube screen](docs/images/my-youtube-live-chat.jpg)
 
 - **YouTube-TV-like layout:** a big frame with the focused video, a row of cards and a fixed bottom bar (Home, Shorts, Subscriptions, Channels, Watch later, Playlists, History, Account). Thumbnails keep their real 16:9 shape on wide phone screens too.
 - **Plays in the frame:** stay ~5 s on a card and the video plays inside the big frame. Click the card to continue in fullscreen; Back returns to My YouTube. Leaving a card or the screen stops the video, nothing keeps playing in the background.
